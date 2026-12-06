@@ -5,6 +5,7 @@ import logging
 from typing import Any
 
 from . import playground as pg
+from .game_playtest import drive, fix_list, mobile_check
 from .playtest_scenario import (
     is_racer_tree,
     load_scenario,
@@ -71,71 +72,9 @@ def _gameplay_js_after_wait() -> str:
 """
 
 
-def _keyboard_probe_js() -> str:
-    return """
-() => {
-  window.__gsKeyProbe = window.__gsKeyProbe || { count: 0, bound: false };
-  if (!window.__gsKeyProbe.bound) {
-    const bump = () => { window.__gsKeyProbe.count += 1; };
-    window.addEventListener('keydown', bump, true);
-    document.addEventListener('keydown', bump, true);
-    window.__gsKeyProbe.bound = true;
-  }
-  const canvas = document.querySelector('canvas');
-  return {
-    before: window.__gsKeyProbe.count,
-    hasCanvas: !!canvas,
-    activeTag: (document.activeElement && document.activeElement.tagName) || '',
-  };
-}
-"""
-
-
-def _keyboard_probe_after_js() -> str:
-    return """
-() => ({
-  count: (window.__gsKeyProbe && window.__gsKeyProbe.count) || 0,
-  hasCanvas: !!document.querySelector('canvas'),
-  gameHandle: !!(window.Phaser || window.game || window.__GAME__),
-  bodyLen: ((document.body && document.body.innerText) || '').trim().length,
-})
-"""
-
-
-async def _simulate_keyboard(page) -> dict[str, Any]:
-    """Press common game keys and report whether the page reacted."""
-    probe_before = await page.evaluate(_keyboard_probe_js())
-    canvas = await page.query_selector("canvas")
-    if canvas:
-        try:
-            await canvas.click(timeout=2000)
-        except Exception:
-            pass
-    keys = ("ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", " ", "w", "a", "s", "d")
-    for key in keys:
-        try:
-            await page.keyboard.press(key)
-            await page.wait_for_timeout(60)
-        except Exception:
-            pass
-    await page.wait_for_timeout(400)
-    probe_after = await page.evaluate(_keyboard_probe_after_js())
-    events = max(0, int(probe_after.get("count", 0)) - int(probe_before.get("before", 0)))
-    return {
-        "events": events,
-        "has_canvas": bool(probe_after.get("hasCanvas")),
-        "game_handle": bool(probe_after.get("gameHandle")),
-        "body_len": int(probe_after.get("bodyLen") or 0),
-    }
-
-
-def _aggregate_checks(
-    before: dict,
-    after: dict,
-    milestone_id: str,
-    *,
-    keyboard: dict[str, Any] | None = None,
-) -> list[dict[str, Any]]:
+def _aggregate_checks(before: dict, after: dict, milestone_id: str) -> list[dict[str, Any]]:
+    """Page-level checks: the page loaded, a start control or a canvas, something on screen after start. Whether the
+    game answers the player is game_playtest's job (real keys, read from the game)."""
     checks: list[dict[str, Any]] = []
     for c in before.get("checks") or []:
         checks.append({**c, "phase": "before"})
@@ -167,15 +106,6 @@ def _aggregate_checks(
             "detail": f"expected playable state for {milestone_id}",
             "phase": "milestone",
         })
-    kb = keyboard or {}
-    kb_events = int(kb.get("events") or 0)
-    kb_ok = kb_events > 0 or (kb.get("has_canvas") and kb.get("game_handle"))
-    checks.append({
-        "id": "keyboard_input",
-        "ok": kb_ok,
-        "detail": f"key_events={kb_events} canvas={kb.get('has_canvas')} game={kb.get('game_handle')}",
-        "phase": "keyboard",
-    })
     return checks
 
 
@@ -207,10 +137,6 @@ def gameplay_passed(checks: list[dict[str, Any]], milestone_id: str = "M0") -> b
         seen.add(rid)
         row = next((c for c in checks if c.get("id") == rid), None)
         if not row or not row.get("ok"):
-            return False
-    if milestone_id in ("M1", "M2", "M3"):
-        kb = next((c for c in checks if c.get("id") == "keyboard_input"), None)
-        if kb and not kb.get("ok"):
             return False
     return True
 
@@ -267,8 +193,12 @@ async def _run_gameplay_on_url(
             before = await page.evaluate(_GAMEPLAY_JS)
             await page.wait_for_timeout(1200)
             after = await page.evaluate(_gameplay_js_after_wait())
-            keyboard = await _simulate_keyboard(page)
-            checks = _aggregate_checks(before, after, milestone_id, keyboard=keyboard)
+            checks = _aggregate_checks(before, after, milestone_id)
+            # Play it: real keys, and the answer read from the game (game_playtest), then a phone-sized screen.
+            play = await drive(page)
+            checks.extend(play)
+            hook = any(c.get("id") == "hook_present" and c.get("ok") for c in play)
+            checks.extend(await mobile_check(browser, preview_url, strict=hook))
             if scenario is None and scenario_err not in ("", "missing"):
                 checks.append({
                     "id": "scenario_file",
@@ -278,6 +208,10 @@ async def _run_gameplay_on_url(
                     "phase": "scenario",
                 })
             elif scenario is not None:
+                # The playtest left the game mid-run (paused, lost, restarted): the scenario starts from a fresh page.
+                await page.reload(wait_until="domcontentloaded", timeout=25000)
+                await page.wait_for_timeout(1200)
+                await page.evaluate(_GAMEPLAY_JS)
                 bot = await run_scenario_on_page(page, scenario)
                 checks.extend(scenario_checks(bot, scenario))
             try:
@@ -305,6 +239,7 @@ async def _run_gameplay_on_url(
         "ok": ok,
         "skipped": False,
         "summary": "gameplay checks passed" if ok else failed_summary(checks),
+        "fix_list": "" if ok else fix_list(checks),
         "checks": checks,
         "screenshot_path": screenshot_path,
         "kind": kind,
@@ -404,9 +339,12 @@ async def gameplay_verify_app(
 
 
 def format_gameplay_for_fix(result: dict[str, Any]) -> str:
-    lines = ["GAMEPLAY VERIFY FAILED:"]
-    for c in result.get("checks") or []:
-        if not c.get("ok"):
+    """What failed, blocking checks first with the change that fixes each (game_playtest.fix_list)."""
+    checks = result.get("checks") or []
+    fixes = result.get("fix_list") or fix_list(checks)
+    lines = [fixes] if fixes else ["GAMEPLAY VERIFY FAILED:"]
+    for c in checks:
+        if not c.get("ok") and not (fixes and c.get("required")):
             lines.append(f"- {c.get('id')}: {c.get('detail', '')}")
     lines.append(result.get("summary") or "")
-    return "\n".join(lines)
+    return "\n".join(line for line in lines if line)

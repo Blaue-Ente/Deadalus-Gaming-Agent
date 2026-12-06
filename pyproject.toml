@@ -47,7 +47,7 @@ where = ["."]
 include = ["daedalus*", "app*"]
 
 [tool.setuptools.package-data]
-daedalus = ["skills/*.md", "knowledge/*.md"]
+daedalus = ["skills/*.md", "knowledge/*.md", "kits/web/*.js", "kits/templates/*.html", "kits/templates/*/*.js"]
 
 [tool.ruff]
 target-version = "py311"

@@ -562,7 +562,14 @@ async def acceptance_nudge(loop: Any, request: str) -> str | None:
 
 GAME_PLAYBOOKS = {"playground.arcade", "playground.math3d", "playground.crowd", "playground.epic"}
 # Narrow on purpose (review 2026-11-12): "player", "level" or "play" also name music players and dashboards.
-_GAME_WORDS = re.compile(r"\b(games?|arcade)\b|игр[аиуё]|spiel|\bjeu|juego", re.I)
+# Genre and title words name a game in either language (2026-12-06: "Направи ми платформър с лисица" and "направи
+# тетрис" had no "игра" in them, so they got no handbook, no tests and no lead). Still no "player"/"level"/"canvas".
+_GAME_WORDS = re.compile(
+    r"\b(games?|arcade|platformer|shooter|shmup|roguelike|roguelite|metroidvania|snake|tetris|pong|breakout|"
+    r"arkanoid|asteroids|flappy|sokoban|minesweeper|pac-?man|tower[- ]defen[cs]e|bullet[- ]hell|endless[- ]runner)\b"
+    r"|игр[аиуё]|платформър|шутър|стрелялк|тетрис|змийк|арканоид|аркад|рейсър|spiel|\bjeu|juego",
+    re.I,
+)
 
 
 def is_game(loop: Any, request: str) -> bool:

@@ -469,6 +469,13 @@ def _write_scaffold(pdir: Path, kind: str, name: str, slug: str, description: st
             pdir, name=name, slug=slug, description=description, kind=kind,
         ):
             return
+    if kind == "static" or kind not in _SCAFFOLD:
+        # A web game starts from a working game (game_kit: shell + closest starter), not from the "click me" card.
+        from .game_engineer import looks_like_game
+        if looks_like_game(f"{name} {description}"):
+            from .game_kit import seed_game
+            if seed_game(pdir, request=f"{name} {description}", title=name):
+                return
     templates = _SCAFFOLD.get(kind, _SCAFFOLD["static"])
     ctx = {"name": name, "slug": slug, "description": description or f"Проект: {name}"}
     html_ctx = {

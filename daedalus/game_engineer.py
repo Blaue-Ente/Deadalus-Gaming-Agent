@@ -9,11 +9,27 @@ import re
 from pathlib import Path
 from typing import Any
 
+# Latin words end at a word boundary; Bulgarian ones are stems, because the language inflects: "игра" must also match
+# "играта", "игри" and "игричка", "платформър" also "платформъра". Found 2026-12-06: "направи тетрис", "Създай
+# космически шутър" and "Направи ми платформър с лисица…" were not games at all and went to plain chat.
 _GAME_RE = re.compile(
-    r"\b(игра|game|godot|unity|phaser|three\.?js|webgpu|racer|racing|"
-    r"gdscript|\.tscn|gameplay|platformer|shooter|rpg|voxel|"
-    r"playground|canvas|webgl|demo|snake|tetris|pong|змия|"
-    r"състезан|писта|камера)\b",
+    r"\b(?:game|games|gameplay|godot|unity|phaser|three\.?js|webgpu|webgl|canvas|playground|demo|"
+    r"racer|racing|gdscript|platformer|shooter|shmup|rpg|jrpg|roguelike|roguelite|metroidvania|voxel|"
+    r"snake|tetris|pong|breakout|arkanoid|asteroids|pac-?man|flappy|sokoban|minesweeper|match-?3|"
+    r"tower[- ]defen[cs]e|bullet[- ]hell|endless[- ]runner|auto-?runner|beat[- ]?'?em[- ]up|"
+    r"dungeon[- ]crawler|arcade|puzzle game|card game|idle game|clicker)\b"
+    r"|\.tscn\b"
+    r"|\b(?:игр[аиуеоя]?\w*|геймплей\w*|платформър\w*|платформинг\w*|шутър\w*|стрелялк\w*|стрелб\w*|"
+    r"пъзел\w*|тетрис\w*|змия|змии|змийк\w*|понг\w*|арканоид\w*|аркад\w*|рейсър\w*|състезани\w*|"
+    r"състезателн\w*|гонк\w*|писта\w*|лабиринт\w*|рпг|ролев\w*|подземи\w*|куест\w*|босов\w*|"
+    r"камера\w*|спрайт\w*)",
+    re.I,
+)
+# A request to make or change something (not a question about it). Bulgarian stems again.
+_BUILD_VERB_RE = re.compile(
+    r"\b(?:make|build|create|write|code|develop|generate|design|prototype|add|change|fix|turn)\b"
+    r"|\b(?:направ\w*|създа\w*|напиш\w*|постро\w*|изград\w*|сглоб\w*|генерир\w*|искам|добав\w*|"
+    r"промен\w*|поправ\w*|оправ\w*|пренаправ\w*)",
     re.I,
 )
 _HEAVY_RE = re.compile(
@@ -55,6 +71,12 @@ def looks_like_game(text: str, *, kind: str = "", intent: str = "") -> bool:
     if "playground" in blob.lower():
         return True
     return bool(_GAME_RE.search(blob))
+
+
+def wants_game_build(text: str) -> bool:
+    """The owner asks to make or change a game ("направи тетрис", "make a snake game"): never a chat-only turn,
+    however short. A question that only names a game ("what do you think of Tetris?") is not."""
+    return looks_like_game(text) and bool(_BUILD_VERB_RE.search(text or ""))
 
 
 def looks_like_heavy_eng(text: str) -> bool:

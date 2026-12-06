@@ -101,8 +101,12 @@ def test_the_writer_is_told_about_sound_and_look_for_games_only():
     from daedalus.tool_router import format_system, route
 
     game_sys = format_system(route("Build a small web game with a frog", kind="static"), user_message="frog game")
+    vite_sys = format_system(route("Build a small Phaser game with a frog", kind="vite"), user_message="frog game")
     app_sys = format_system(route("Build a budget tracker app", kind="vite-react"), user_message="budget tracker app")
-    assert "sfx.score()" in game_sys and "SOUND AND LOOK" in game_sys and "SOUND AND LOOK" not in app_sys
+    # A static game is built on the game kit: its brief carries sound (g.sfx) and look; other web games get SOUND AND LOOK.
+    assert "GAME KIT" in game_sys and "g.sfx.jump()" in game_sys and "Look: draw the art in code" in game_sys
+    assert "sfx.score()" in vite_sys and "SOUND AND LOOK" in vite_sys
+    assert "SOUND AND LOOK" not in app_sys and "GAME KIT" not in app_sys
 
 
 def _browser_ok() -> bool:

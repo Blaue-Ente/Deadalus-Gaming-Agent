@@ -42,6 +42,8 @@ Daedalus is **one product**: coding agent + Studio + Playground. One FastAPI pro
 | Senior game tools | `math3d.py`, `spatial.py`, `game_lint.py`, `profiler.py`, `game_canon.py`, `game_engineer.py` | 3D referee, spatial advisor, C++/C# lint, log/Tracy parsers, OSS study jail, prompt/gate wiring |
 | Reach | `reach.py` | Jina Reader + optional CLIs |
 | Playtest | `playtest.py` | Judge personas; no 1M dataset |
+| Game kit | `game_kit.py`, `kits/` | A new static web game starts from `game-shell.js` (loop, input, screens, sizing, test hook `window.__daedalus`) and the closest starter (dodge, platformer, shooter); never overwrites a game's own code |
+| Real-input playtest | `game_playtest.py` | Plays the game in Chromium with real keys and reads the answer from the game: start, loop, hero moves, pause, self-tests, game over and restart, 390×844 phone fit, tap start. Failures come back as a fix list |
 | Dissection | `dissection.py` + `play_lab.py` | Specimen from name/URL/git/install; Play Lab is the VM |
 | Computer | `computer.py` + `computer_smolvm.py` | Optional SmolVM guest browser + live viewer; local HTTP default |
 | MiroFish | `mirofish_client.py` | HTTP-only to a sidecar — never vendor |
@@ -76,7 +78,7 @@ Defaults:
 ## Game doctrine
 
 - Asset gate: generated `assets/*.png` must be referenced (`load.image` / `<img>`).
-- Verify: smoke + browser + scenario bot (`playtest/scenario.json`, pixel-diff, FPS/memory) + playtest personas + quality critic.
+- Verify: smoke + browser + real-input playtest (`game_playtest.py`; exact through `window.__daedalus` on the kit, pixels otherwise) + scenario bot (`playtest/scenario.json`, pixel-diff, FPS/memory) + playtest personas + quality critic.
 - Unity is scaffold + Git, not an in-cloud Editor. Native `engine` on a Unity slug uses `DAEDALUS_UNITY_MCP` (local Editor plugin) or `UNITY_PATH` batchmode (import ≠ Play). Without either it refuses honestly. We do not vendor Unity. Gate `unity-check` does not block guided racing.
 - Capacitor ship (`playground_capacitor.py`): wrap an existing vite/static/vite-react `dist/` as iOS+Android. Same canvas. Not a new kind. Ionic UI is optional for app chrome. Cloud does not run Xcode or Android Studio. PakePlus-iOS remains an iOS-only fallback under `hybrid_mobile`.
 - Dissection: analyze a reference (link, name, git, or files in Play Lab) and inject a specimen into GDD/planner/builder. Do not copy proprietary assets or code.

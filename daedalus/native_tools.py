@@ -1137,10 +1137,14 @@ async def _kernel_play_bot(loop: Any) -> str:
     )
     status = "OK" if ok else "FAILED"
     summary = str(raw.get("summary") or "")[:240]
+    # The fix list says what to change in the game (keys ignored, no game over, overflow on a phone ...): the writer
+    # gets work it can do, not just "FAILED".
+    fixes = "" if ok else str(raw.get("fix_list") or "")[:1600]
     return (
         "━━━ PLAYABLE (kernel computer) ━━━\n"
         f"{status}: {summary or 'scenario bot'}\n"
-        "Painted Menu is not this check. Do not ship unless this is OK."
+        + (fixes + "\n" if fixes else "")
+        + "Painted Menu is not this check. Do not ship unless this is OK."
     )
 
 

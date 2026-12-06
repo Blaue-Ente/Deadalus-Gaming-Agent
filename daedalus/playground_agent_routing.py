@@ -1,11 +1,21 @@
 """Playground-specific Daedalus routing helpers (no heavy agent imports)."""
 from __future__ import annotations
 
+import re
+
 _CHAT_SMALLTALK = (
     "здравей", "как си", "добър ден", "hi", "hello",
     "благодар", "thanks", "супер", "добре", "окей", "ок",
     "мислиш ли", "какво смяташ", "не ми харесва", "защо е така",
     "общоприети", "как се настройва", "поговорим",
+)
+# Whole words, not substrings. Found 2026-12-06: "hi" matched "this", "ship" and "high", and "ок" matched "покриви",
+# so most real game requests ("a shooter with this neon ship", "лисица, която скача по покриви") went to plain chat
+# and nothing was built. "благодар" is a stem ("благодаря", "благодарско"); the rest are words or phrases.
+_SMALLTALK_RE = re.compile(
+    r"(?<!\w)(?:" + "|".join(re.escape(k) + (r"\w*" if k == "благодар" else "") for k in _CHAT_SMALLTALK)
+    + r")(?!\w)",
+    re.I,
 )
 
 
@@ -43,12 +53,15 @@ def treat_as_conversational(
     if block_chat:
         return False
     msg = user_message or ""
+    from .game_engineer import wants_game_build
+
+    if wants_game_build(msg):      # "направи тетрис" is short, and still a build (whatever a cheap navigator says)
+        return False
     if (nav_intent or "").strip().lower() == "chat":
         return True
     if len(msg) < 40:
         return True
-    low = msg.lower()
-    return any(kw in low for kw in _CHAT_SMALLTALK)
+    return bool(_SMALLTALK_RE.search(msg))
 
 
 def native_build_system(user_message: str, *, kind: str = "", intent: str = "") -> str:

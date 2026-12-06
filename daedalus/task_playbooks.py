@@ -405,8 +405,8 @@ PLAYBOOKS: tuple[Playbook, ...] = (
         priority=70,
         kind="static",
         keywords=(
-            "snake", "змия", "tetris", "pong", "arkanoid",
-            "canvas", "аркад", "ябълка",
+            "snake", "змия", "змийк", "tetris", "тетрис", "pong", "понг", "arkanoid", "арканоид",
+            "breakout", "flappy", "asteroids", "canvas", "аркад", "ябълка",
         ),
         regex=r"\b(snake|tetris|pong|canvas|змия|аркад)\b",
         tools=_CORE + (
@@ -414,42 +414,33 @@ PLAYBOOKS: tuple[Playbook, ...] = (
         ),
         expected_files=("index.html",),
         notes=(
-            "Web adapter of the shared pipeline: plan → context → build → runtime → "
-            "gameplay → visual → export → publish. Chromium is the runner. "
-            "Playable loop: input → update → render → win/lose. "
-            "Not Godot. Missing Chromium is FAIL, not skip. "
-            "production({action: pipeline, slug}) walks the order. "
+            "Browser game in a 2D canvas: input → update → render → win/lose. Not Godot. "
+            "Chromium plays it after the last write (real keys); a FAILED playtest lists what to fix. "
             "No math3d unless the ask names quaternions."
         ),
+        # No QA / capability skill here: those are about shipping a build, they were loaded twice (docs + auto
+        # step) and crowded the plan out of a small game's prompt. production({action: qa}) still loads them.
         steps=(
-            Step(
-                id="skill_qa",
-                tool="skill",
-                auto=True,
-                args={"action": "load", "id": "platform_acceptance_qa"},
-                docs=("skills/platform_acceptance_qa.md", "skills/capability.md"),
-                why="Fail-closed platform matrix. Chromium gameplay. skipped is not pass.",
-            ),
             Step(
                 id="create",
                 tool="playground_new",
                 args={"kind": "static"},
                 accept_any=("playground_new", "write_file"),
-                why="kind=static HTML+canvas.",
+                why="kind=static. A new game project starts with the game kit on disk (a game that already runs).",
             ),
             Step(
                 id="write",
                 tool="write_file",
                 required=True,
                 depends_on=("create",),
-                why="index.html + optional script.js. Real assets/*.png if sprites exist.",
+                why="Read game.js, then turn it into the requested game (write_file / edit_file). Keep game-shell.js.",
             ),
             Step(
                 id="prove",
                 tool="browser",
                 depends_on=("write",),
                 accept_any=("browser", "engine"),
-                why="Kernel opens the canvas. Files on disk are not Play.",
+                why="Kernel opens the canvas and plays it. Files on disk are not Play.",
             ),
         ),
     ),

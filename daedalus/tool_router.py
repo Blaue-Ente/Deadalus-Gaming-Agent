@@ -358,8 +358,13 @@ def format_system(rt: Route, *, extra: str = "", user_message: str = "", offered
     if (is_game_build(pb.id, user_message, slug) and str((_effort_now() or {}).get("tier") or "") != "whisper"
             and not (slug and upstream_repo(slug))):
         from .game_juice import GUIDANCE as JUICE, WEB_KINDS
+        from .game_kit import applies as _kit_applies, brief as _kit_brief
         lines.append(GUIDANCE)
-        if (getattr(rt, "kind", "") or "static") in WEB_KINDS:    # gap 4a: sound and a look, free (browser games)
+        web_kind = getattr(rt, "kind", "") or "static"
+        kit = _kit_applies(web_kind, slug, user_message or pb.title)
+        if kit:                                     # a static web game is built on the kit; the brief has the look
+            lines.append(_kit_brief())
+        elif web_kind in WEB_KINDS:                 # gap 4a: sound and a look, free (browser games)
             lines.append(JUICE)
         from .handbook import for_request as _handbook          # owner 2026-11-13: the writer reads the handbook
         bible = ""
@@ -369,7 +374,7 @@ def format_system(rt: Route, *, extra: str = "", user_message: str = "", offered
                 bible = _bible_text(slug, max_chars=2000)
             except Exception:
                 bible = ""
-        hb = _handbook(user_message or pb.title, context=bible)
+        hb = _handbook(user_message or pb.title, context=bible, kit=kit)
         if hb:
             lines.append(hb)
     lines.append(f"Write your replies to the owner in {reply_language(user_message)} (the owner's request). "

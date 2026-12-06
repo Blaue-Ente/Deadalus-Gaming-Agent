@@ -1357,9 +1357,12 @@ class Daedalus:
             treat_as_conversational,
         )
         _force_chat = (_conv_mode == "talk")
+        from .game_engineer import wants_game_build as _wants_game_build
         _block_chat = (
             _conv_mode == "build"
             or is_playground_work_session(session_id, user_message)
+            # "направи тетрис" builds even when the navigator says chat; talk mode is the owner's choice and stays.
+            or (_conv_mode != "talk" and _wants_game_build(user_message))
         )
 
         # ── Cost-aware routing (T11) — bypass Sonnet for chat/discussion ────

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-13T12:20:15.725837+00:00",
+  "generated_at": "2026-12-06T10:59:20.147039+00:00",
   "package_version": "0.3.8",
-  "git_commit": "c4f6e7154bfd94335bc5acb8322968bcf99d7d61",
+  "git_commit": "85883ff374185da9e9b4f77d7b8b9edcec2e39f0",
   "python_requires": ">=3.11",
   "entrypoints": {
     "cli": "app.cli:main"
@@ -9,7 +9,7 @@
   "hotspots": [
     {
       "path": "daedalus/agent.py",
-      "lines": 5071,
+      "lines": 5074,
       "broad_excepts": 163
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "path": "daedalus/native_tools.py",
-      "lines": 2499,
+      "lines": 2503,
       "broad_excepts": 28
     },
     {
@@ -128,8 +128,8 @@
     ]
   },
   "tests": {
-    "modules": 151,
-    "functions": 1642
+    "modules": 153,
+    "functions": 1665
   },
   "modules": {
     "daedalus": [
@@ -192,8 +192,10 @@
       "daedalus/game_engineer.py",
       "daedalus/game_factory.py",
       "daedalus/game_juice.py",
+      "daedalus/game_kit.py",
       "daedalus/game_lint.py",
       "daedalus/game_platform_guide.py",
+      "daedalus/game_playtest.py",
       "daedalus/game_studio.py",
       "daedalus/game_studio_build.py",
       "daedalus/game_studio_gates.py",

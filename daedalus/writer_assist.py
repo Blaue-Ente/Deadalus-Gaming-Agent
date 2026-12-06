@@ -203,7 +203,8 @@ def seed_note(slug: str) -> str:
     except Exception:
         return ""
     if not project_seeded(root):
-        return ""
+        from .game_kit import seed_note as game_kit_note
+        return game_kit_note(root)
     return (
         "\nKernel Phaser skeleton is already on disk: index.html #game (a div, not a "
         "<canvas>), src/boot.js → src/main.js Phaser.WEBGL, src/scenes/Boot.js Menu.js Play.js, "
