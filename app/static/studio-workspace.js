@@ -125,6 +125,12 @@
 
   function showPanel(panel, tab) {
     if (PANELS.indexOf(panel) < 0) panel = "chat";
+    // On a wide screen World lives in the rail beside the chat: open it there; the workspace stays on Chat
+    // (a "World" tab that showed the chat under its own name was a duplicate, owner 2026-12-06).
+    if (panel === "world" && !narrow()) {
+      selectRail("world");
+      panel = "chat";
+    }
     if (currentPanel === "review" && panel !== "review") {
       blockerGen += 1;
       blockerFlight = 0;

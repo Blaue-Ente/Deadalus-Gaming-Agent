@@ -136,6 +136,19 @@ button.chip {
 }
 #stop:hover:not(:disabled) { background: rgba(210, 106, 74, 0.12); }
 
+/* What each header switch is: a quiet label inside the group (owner 2026-12-06: "Auto · Off · Kernel" said nothing). */
+.seg-label {
+  align-self: center;
+  padding: 0 0.2rem 0 0.65rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+  user-select: none;
+}
+button.chip.icon-chip { font-size: 0.95rem; padding: 0.18rem 0.5rem; line-height: 1; }
+
 .effort {
   display: inline-flex;
   flex-shrink: 0;
@@ -800,7 +813,8 @@ button.textlink {
   color: var(--gold-2);
   border-bottom-color: var(--gold);
 }
-.workspace-nav [data-panel="tools"] { display: none; }
+/* Wide screens show the rail beside the work: its World and tools are there, not a second tab here. */
+.workspace-nav [data-panel="tools"], .workspace-nav [data-panel="world"] { display: none; }
 .workspace-panel {
   display: flex;
   flex-direction: column;
@@ -859,7 +873,7 @@ label.grow { flex: 1; min-width: 7rem; }
   header.app { flex-wrap: wrap; height: auto; padding: 0.6rem 0.8rem; }
   .pills { max-width: 100%; margin-left: 0; }
   .rail { display: none; }
-  .workspace-nav [data-panel="tools"] { display: inline-flex; }
+  .workspace-nav [data-panel="tools"], .workspace-nav [data-panel="world"] { display: inline-flex; }
   .shell.tools-open {
     grid-template-rows: auto minmax(0, 22vh) auto minmax(0, 1fr);
   }

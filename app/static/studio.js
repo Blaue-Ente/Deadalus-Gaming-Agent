@@ -351,8 +351,20 @@
         opt.textContent = choice.label || choice.model || "custom";
         sel.appendChild(opt);
       }
-      sel.value = cur;
-      sel.disabled = !!llm.choice_locked;
+      if (!sel.options.length) {
+        // No catalog (no key yet, or the host did not answer): say so instead of an empty box.
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = t("studio.mentorNoModels");
+        sel.appendChild(opt);
+        sel.value = "";
+        sel.disabled = true;
+        sel.title = t("studio.mentorNoModelsHint");
+      } else {
+        sel.title = "";
+        sel.value = cur;
+        sel.disabled = !!llm.choice_locked;
+      }
     }
     const list = $("mentor-model-list");
     if (list) {
@@ -1885,7 +1897,11 @@
       const empty = document.createElement("div");
       empty.className = "empty";
       const bits = [t("studio.computerIdle")];
-      if (smol.note) bits.push(String(smol.note));
+      // The host's note is English; the state it describes is said in the owner's language.
+      if (smol.import === false) bits.push(t("studio.smolvmMissing"));
+      else if (smol.import && smol.ok === false) bits.push(t("studio.smolvmOff"));
+      else if (smol.ok) bits.push(t("studio.smolvmReady"));
+      else if (smol.note) bits.push(String(smol.note));
       text(empty, bits.join(" "));
       box.appendChild(empty);
       return;

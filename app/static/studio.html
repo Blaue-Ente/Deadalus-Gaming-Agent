@@ -24,17 +24,20 @@
       </div>
       <button type="button" class="chip empty" id="projchip" data-i18n="studio.noProject">No project selected</button>
       <div class="effort" role="group" data-i18n-aria="studio.effortAria" aria-label="Effort">
+        <span class="seg-label" aria-hidden="true" data-i18n="studio.effortAria">Effort</span>
         <button type="button" data-effort="auto" aria-pressed="true" data-i18n="studio.effort.auto">Auto</button>
         <button type="button" data-effort="whisper" aria-pressed="false" data-i18n="studio.effort.whisper">Whisper</button>
         <button type="button" data-effort="craft" aria-pressed="false" data-i18n="studio.effort.craft">Craft</button>
         <button type="button" data-effort="epic" aria-pressed="false" data-i18n="studio.effort.epic">Epic</button>
       </div>
-      <div class="assist" role="group" data-i18n-aria="studio.assistAria" aria-label="Writer assist">
+      <div class="assist" role="group" data-i18n-aria="studio.assistAria" aria-label="Writer assist" data-i18n-title="studio.assistHint" title="How a new project starts: Auto picks, Off writes from nothing, Kernel lays a working scaffold first">
+        <span class="seg-label" aria-hidden="true" data-i18n="studio.assistLabel">Scaffold</span>
         <button type="button" data-assist="auto" aria-pressed="false" data-i18n="studio.assist.auto">Auto</button>
         <button type="button" data-assist="off" aria-pressed="false" data-i18n="studio.assist.off">Off</button>
         <button type="button" data-assist="kernel-scaffold" aria-pressed="false" data-i18n="studio.assist.kernel">Kernel</button>
       </div>
       <div class="budget" role="group" data-i18n-aria="studio.budgetAria" aria-label="Run budget">
+        <span class="seg-label" aria-hidden="true" data-i18n="studio.budgetLabel">Budget</span>
         <button type="button" data-budget="0" aria-pressed="false" data-i18n="studio.budget.off">Off</button>
         <button type="button" data-budget="5" aria-pressed="false">$5</button>
         <button type="button" data-budget="20" aria-pressed="false">$20</button>
@@ -57,7 +60,8 @@
       </div>
       <span id="team-chip" class="chip team-chip" hidden></span>
       <button type="button" id="onb-link" class="chip" data-i18n="studio.setup">Setup</button>
-      <button type="button" id="settings-link" class="chip" data-i18n="studio.settings">Settings</button>
+      <!-- A shortcut to the Settings panel (the workspace tab is the same place): an icon, not a second "Settings". -->
+      <button type="button" id="settings-link" class="chip icon-chip" data-i18n-aria="studio.settings" data-i18n-title="studio.settings" aria-label="Settings" title="Settings">⚙</button>
       <p id="header-status" class="header-status" role="status" hidden></p>
       <div class="pills" id="pills"></div>
     </header>
@@ -245,7 +249,7 @@
             <span class="projchat-slug" id="projchatslug"></span>
           </label>
           <div class="row">
-            <button id="build" type="button" disabled data-i18n="studio.flightBtn">Flight</button>
+            <button id="build" type="button" disabled data-i18n="studio.autopilotBtn" data-i18n-title="studio.autopilotHint" title="Build the selected project on its own; the log is in Flight">Autopilot</button>
             <button id="stop" type="button" hidden data-i18n="studio.stop">Stop</button>
             <button class="primary" id="send" type="button" data-i18n="studio.send">Send</button>
           </div>
