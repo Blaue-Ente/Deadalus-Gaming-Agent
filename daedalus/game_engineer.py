@@ -25,6 +25,15 @@ _GAME_RE = re.compile(
     r"камера\w*|спрайт\w*)",
     re.I,
 )
+# The narrow game test: the owner asked for a game (mentor_lead's gates, the build prompt, the game kit). Genre and
+# title words name a game in either language (2026-12-06: "Направи ми платформър с лисица" and "направи тетрис" had no
+# "игра" in them, so they got no handbook, no tests and no lead). Still no "player", "level" or "canvas".
+GAME_WORDS = re.compile(
+    r"\b(games?|arcade|platformer|shooter|shmup|roguelike|roguelite|metroidvania|snake|tetris|pong|breakout|"
+    r"arkanoid|asteroids|flappy|sokoban|minesweeper|pac-?man|tower[- ]defen[cs]e|bullet[- ]hell|endless[- ]runner)\b"
+    r"|игр[аиуё]|платформър|шутър|стрелялк|тетрис|змийк|арканоид|аркад|рейсър|spiel|\bjeu|juego",
+    re.I,
+)
 # A request to make or change something (not a question about it). Bulgarian stems again.
 _BUILD_VERB_RE = re.compile(
     r"\b(?:make|build|create|write|code|develop|generate|design|prototype|add|change|fix|turn)\b"
@@ -71,6 +80,11 @@ def looks_like_game(text: str, *, kind: str = "", intent: str = "") -> bool:
     if "playground" in blob.lower():
         return True
     return bool(_GAME_RE.search(blob))
+
+
+def asks_for_game(text: str) -> bool:
+    """The words ask for a game (narrow: "canvas", "demo" or "player" alone do not)."""
+    return bool(GAME_WORDS.search(text or ""))
 
 
 def wants_game_build(text: str) -> bool:
